@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Piyas's Classroom - Student Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container" style="max-width: 400px; margin-top: 50px; text-align: center;">
+        <h1>Piyas's Classroom</h1>
+        <h3>Student Login</h3>
+        <form action="/start_exam" method="POST">
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label>Student Name:</label>
+                <input type="text" name="student_name" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            </div>
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label>Student ID:</label>
+                <input type="text" name="student_id" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Start Exam</button>
+        </form>
+    </div>
+</body>
+</html>

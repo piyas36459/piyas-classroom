@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Piyas's Classroom - Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container" style="text-align: center; margin-top: 50px;">
+        <h1>Piyas's Classroom</h1>
+        <h2>Exam Result</h2>
+        <h3 id="resultText" style="color: #2c3e50;">Loading Result...</h3>
+        <a href="/" class="btn" style="display: inline-block; text-decoration: none; margin-top: 20px;">Back to Home</a>
+    </div>
+
+    <script>
+        const score = localStorage.getItem("score") || 0;
+        const total = localStorage.getItem("total") || 0;
+        document.getElementById("resultText").innerText = `Your Score: ${score} out of ${total}`;
+    </script>
+</body>
+</html>

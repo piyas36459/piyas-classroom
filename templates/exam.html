@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Piyas's Classroom - Exam</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Piyas's Classroom - Online Exam</h2>
+        <div class="student-info">
+            <p>Student Name: <strong id="studentName">{{ student_name }}</strong></p>
+            <p>Student ID: <strong id="studentId">{{ student_id }}</strong></p>
+            <p class="timer-box">Remaining Time: <span id="timer">10:00</span></p>
+        </div>
+        <hr>
+        
+        <form id="examForm">
+            <div id="questions"></div>
+            <button type="button" onclick="submitExam()" class="btn" style="margin-top: 20px;">Submit Exam</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+</body>
+</html>

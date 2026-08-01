@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Piyas's Classroom - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Piyas's Classroom - Admin Dashboard</h2>
+        <a href="/admin/logout" style="color: red; float: right; font-weight: bold;">Logout</a>
+        <hr style="clear: both; margin-top: 15px;">
+
+        <!-- 1. Question Add -->
+        <h3>Add New Question</h3>
+        <form action="/admin/add_question" method="POST" style="background: #f9f9f9; padding: 15px; border-radius: 5px;">
+            <p><label>Question:</label><br>
+            <input type="text" name="question_text" required style="width: 100%; padding: 6px;"></p>
+            
+            <p><label>Option 1:</label> <input type="text" name="option_1" required style="width: 80%;"></p>
+            <p><label>Option 2:</label> <input type="text" name="option_2" required style="width: 80%;"></p>
+            <p><label>Option 3:</label> <input type="text" name="option_3" required style="width: 80%;"></p>
+            <p><label>Option 4:</label> <input type="text" name="option_4" required style="width: 80%;"></p>
+
+            <p><label>Correct Option (1, 2, 3 or 4):</label> 
+            <input type="number" min="1" max="4" name="correct_option" required></p>
+
+            <button type="submit" class="btn">Add Question</button>
+        </form>
+
+        <hr>
+
+        <!-- 2. Manage Questions -->
+        <h3>Manage Questions (Total: {{ questions|length }})</h3>
+        <ul>
+            {% for q in questions %}
+                <li style="margin-bottom: 12px; background: #fff; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <strong>Q: {{ q.question_text }}</strong><br>
+                    1. {{ q.option_1 }} | 2. {{ q.option_2 }} | 3. {{ q.option_3 }} | 4. {{ q.option_4 }}<br>
+                    <small style="color: green; font-weight: bold;">Correct Option: {{ q.correct_option }}</small> | 
+                    <a href="/admin/delete_question/{{ q.id }}" style="color: red;" onclick="return confirm('Delete this question?')">Delete</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <hr>
+
+        <!-- 3. Student Results -->
+        <h3>Student Exam Results</h3>
+        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #eee;">
+                    <th>Student Name</th>
+                    <th>Student ID</th>
+                    <th>Score</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td>{{ r.student_name }}</td>
+                    <td>{{ r.student_id }}</td>
+                    <td>{{ r.score }}</td>
+                    <td>{{ r.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
