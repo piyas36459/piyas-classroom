@@ -120,6 +120,82 @@ def delete_question(q_id):
 def admin_logout():
     session.pop('admin_logged_in', None)
     return redirect(url_for("admin_login"))
+# ==========================================
+# TEACHER & ADMIN QUESTION MANAGEMENT
+# ==========================================
+
+# ১. টিচার বা অ্যাডমিন প্রশ্ন যোগ করার রাউট
+@app.route("/add_question", methods=["POST"])
+def add_question():
+    if not session.get('admin_logged_in') and not session.get('teacher_logged_in'):
+        return redirect(url_for("admin_login"))
+        
+    question_text = request.form.get("question_text")
+    option_1 = request.form.get("option_1")
+    option_2 = request.form.get("option_2")
+    option_3 = request.form.get("option_3")
+    option_4 = request.form.get("option_4")
+    correct_option = request.form.get("correct_option")
+
+    new_q = Question(
+        question_text=question_text,
+        option_1=option_1,
+        option_2=option_2,
+        option_3=option_3,
+        option_4=option_4,
+        correct_option=correct_option
+    )
+    db.session.add(new_q)
+    db.session.commit()
+    
+    if session.get('teacher_logged_in'):
+        return redirect(url_for("teacher_dashboard"))
+    return redirect(url_for("admin_dashboard"))
+
+
+# ২. টিচার বা অ্যাডমিন প্রশ্ন ডিলিট করার রাউট
+@app.route("/delete_question/<int:q_id>")
+def delete_question(q_id):
+    if not session.get('admin_logged_in') and not session.get('teacher_logged_in'):
+        return redirect(url_for("admin_login"))
+
+    q = Question.query.get(q_id)
+    if q:
+        db.session.delete(q)
+        db.session.commit()
+
+    if session.get('teacher_logged_in'):
+        return redirect(url_for("teacher_dashboard"))
+    return redirect(url_for("admin_dashboard"))
+
+
+# ==========================================
+# ADMIN USER CONTROL (Approve/Block/Delete)
+# ==========================================
+
+# ৩. স্টুডেন্ট/টিচারকে পারমিশন দেওয়া বা বন্ধ করা (Block/Approve)
+@app.route("/admin/toggle_approval/<int:user_id>")
+def toggle_approval(user_id):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for("admin_login"))
+    
+    user = User.query.get(user_id)
+    if user:
+        user.is_approved = not user.is_approved  # Toggle True <-> False
+        db.session.commit()
+    return redirect(url_for("admin_dashboard"))
+
+# ৪. স্টুডেন্ট/টিচারকে স্থায়ীভাবে রিমুভ (Delete) করা
+@app.route("/admin/delete_user/<int:user_id>")
+def delete_user(user_id):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for("admin_login"))
+    
+    user = User.query.get(user_id)
+    if user:
+        db.session.delete(user)
+        db.session.commit()
+    return redirect(url_for("admin_dashboard"))
 
 if __name__ == "__main__":
     app.run(debug=True)
