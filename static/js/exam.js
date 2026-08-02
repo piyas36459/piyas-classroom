@@ -1,11 +1,12 @@
 let questions = [];
 let timer = null;
-let time = 600; // 10 Minutes timer
+let time = 0;
 
 fetch("/questions")
   .then((res) => res.json())
   .then((data) => {
     questions = data;
+    time = questions.length * 60;
     showQuestions();
     startTimer();
   });
