@@ -196,6 +196,44 @@ def delete_user(user_id):
         db.session.delete(user)
         db.session.commit()
     return redirect(url_for("admin_dashboard"))
+# ==========================================
+# TEACHER LOGIN & DASHBOARD
+# ==========================================
+@app.route("/teacher/login", methods=["GET", "POST"])
+def teacher_login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        
+        user = User.query.filter_by(username=username, password=password, role='teacher').first()
+        
+        if user:
+            if not user.is_approved:
+                return "আপনার অ্যাকাউন্টটি এখনো অ্যাডমিন অনুমোদিত নয়! অপেক্ষা করুন।"
+            
+            session['teacher_logged_in'] = True
+            session['teacher_name'] = user.username
+            return redirect(url_for("teacher_dashboard"))
+        else:
+            return "ভুল ইউজারনেম/পাসওয়ার্ড অথবা আপনি টিচার হিসেবে নিবন্ধিত নন!"
+            
+    return render_template("teacher_login.html")
+
+
+@app.route("/teacher/dashboard")
+def teacher_dashboard():
+    if not session.get('teacher_logged_in'):
+        return redirect(url_for("teacher_login"))
+        
+    questions = Question.query.all()
+    return render_template("teacher_dashboard.html", questions=questions)
+
+
+@app.route("/teacher/logout")
+def teacher_logout():
+    session.pop('teacher_logged_in', None)
+    session.pop('teacher_name', None)
+    return redirect(url_for("teacher_login"))
 
 if __name__ == "__main__":
     app.run(debug=True)
