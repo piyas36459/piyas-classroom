@@ -16,8 +16,12 @@ with app.app_context():
         db.session.commit()
 
 # ================= Student Routes =================
+# ================= Dashboard / Home Route =================
 @app.route("/")
-def index():
+def home():
+    return render_template("index.html")
+@app.route("/login")
+def student_login():
     return render_template("login.html")
 
 @app.route("/start_exam", methods=["POST"])

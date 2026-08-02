@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piyas Classroom - Portal Selection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            text-align: center;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 90%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px 15px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+        .card icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .card h3 {
+            margin: 10px 0;
+            font-size: 20px;
+        }
+        .teacher-card:hover { border-color: #28a745; }
+        .student-card:hover { border-color: #007bff; }
+        .admin-card:hover { border-color: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Welcome to Piyas Classroom</h1>
+    <p>অনুগ্রহ করে আপনার পোর্টাল নির্বাচন করে প্রবেশ করুন</p>
+
+    <div class="card-grid">
+        <!-- স্টুডেন্ট অপশন -->
+        <a href="/login" class="card student-card">
+            <span style="font-size: 40px;">🎓</span>
+            <h3>Student Login</h3>
+            <span style="color: #666; font-size: 14px;">পরীক্ষা দিতে এখানে ক্লিক করুন</span>
+        </a>
+
+        <!-- টিচার অপশন -->
+        <a href="/teacher/login" class="card teacher-card">
+            <span style="font-size: 40px;">👨‍🏫</span>
+            <h3>Teacher Login</h3>
+            <span style="color: #666; font-size: 14px;">প্রশ্ন তৈরি/ম্যানেজ করতে ক্লিক করুন</span>
+        </a>
+
+        <!-- অ্যাডমিন অপশন -->
+        <a href="/admin/login" class="card admin-card">
+            <span style="font-size: 40px;">👑</span>
+            <h3>Admin Login</h3>
+            <span style="color: #666; font-size: 14px;">ইউজার ও পারমিশন নিয়ন্ত্রণ করুন</span>
+        </a>
+    </div>
+</div>
+
+</body>
+</html>
