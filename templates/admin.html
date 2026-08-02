@@ -68,5 +68,43 @@
             </tbody>
         </table>
     </div>
+    <!-- ইউজার ও পারমিশন কন্ট্রোল সেকশন -->
+<hr style="margin-top: 40px;">
+<h3>Manage Users & Access Permissions</h3>
+
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left;">
+  <thead>
+    <tr style="background-color: #f2f2f2;">
+      <th>Username</th>
+      <th>Role</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td><strong>{{ u.role | upper }}</strong></td>
+      <td>
+        {% if u.is_approved %}
+          <span style="color: green; font-weight: bold;">Approved ✅</span>
+        {% else %}
+          <span style="color: red; font-weight: bold;">Pending / Blocked ❌</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if u.is_approved %}
+          <a href="{{ url_for('toggle_approval', user_id=u.id) }}" style="color: orange; font-weight: bold; text-decoration: none;">Block</a>
+        {% else %}
+          <a href="{{ url_for('toggle_approval', user_id=u.id) }}" style="color: green; font-weight: bold; text-decoration: none;">Approve</a>
+        {% endif %}
+        |
+        <a href="{{ url_for('delete_user', user_id=u.id) }}" onclick="return confirm('Are you sure you want to delete this user?')" style="color: red; font-weight: bold; text-decoration: none;">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 </body>
 </html>
