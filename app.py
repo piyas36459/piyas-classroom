@@ -17,9 +17,11 @@ with app.app_context():
 
 # ================= Student Routes =================
 # ================= Dashboard / Home Route =================
+# ================= Dashboard & Student Routes =================
 @app.route("/")
 def home():
     return render_template("index.html")
+
 @app.route("/login")
 def student_login():
     return render_template("login.html")
