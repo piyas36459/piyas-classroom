@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Panel</title></head>
+<body style="font-family:sans-serif; max-width:800px; margin:auto; padding:20px;">
+    <h2>👑 Admin Control Panel</h2>
+    <h3>Pending Teacher Requests</h3>
+    {% if pending %}
+        <ul>
+        {% for t in pending %}
+            <li>
+                <b>{{ t.name }}</b> ({{ t.username }})
+                <a href="/admin/approve/{{ t.id }}" style="color:green; margin-left:10px;">[Approve]</a>
+                <a href="/admin/decline/{{ t.id }}" style="color:red; margin-left:10px;">[Decline]</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>কোনো পেন্ডিং রিকোয়েস্ট নেই।</p>
+    {% endif %}
+    <hr>
+    <h3>Approved Teachers</h3>
+    <ul>
+    {% for t in approved %}
+        <li>{{ t.name }} ({{ t.username }})</li>
+    {% endfor %}
+    </ul>
+    <br><a href="/">Logout & Home</a>
+</body>
+</html>

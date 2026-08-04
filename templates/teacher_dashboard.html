@@ -1,61 +1,26 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <title>Teacher Dashboard</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f9f9f9; }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
-        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        input { margin: 5px 0; padding: 8px; width: 95%; }
-        button { background-color: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; background: white; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-    </style>
-</head>
-<body>
-
-<div class="header">
-    <h2>👨‍🏫 Welcome, {{ session.get('teacher_name') }}</h2>
-    <a href="/teacher/logout" style="color: red; text-decoration: none; font-weight: bold;">Logout</a>
-</div>
-
-<div class="card">
-    <h3>Add New Question</h3>
-    <form action="/add_question" method="POST">
-        <input type="text" name="question_text" placeholder="Question Text" required><br>
-        <input type="text" name="option_1" placeholder="Option 1" required><br>
-        <input type="text" name="option_2" placeholder="Option 2" required><br>
-        <input type="text" name="option_3" placeholder="Option 3" required><br>
-        <input type="text" name="option_4" placeholder="Option 4" required><br>
-        <input type="number" name="correct_option" placeholder="Correct Option Number (1-4)" min="1" max="4" required><br><br>
-        <button type="submit">Add Question</button>
+<html>
+<head><title>Teacher Dashboard</title></head>
+<body style="font-family:sans-serif; max-width:700px; margin:auto; padding:20px;">
+    <h2>👨‍🏫 Add MCQ Question</h2>
+    <form method="POST" style="background:#f4f4f4; padding:20px; border-radius:8px;">
+        <p><b>প্রশ্ন:</b></p>
+        <textarea name="question" style="width:100%;" required></textarea><br><br>
+        <input type="text" name="option_a" placeholder="Option A" required><br><br>
+        <input type="text" name="option_b" placeholder="Option B" required><br><br>
+        <input type="text" name="option_c" placeholder="Option C" required><br><br>
+        <input type="text" name="option_d" placeholder="Option D" required><br><br>
+        <p><b>সঠিক উত্তর:</b></p>
+        <select name="correct_option" required>
+            <option value="A">Option A</option>
+            <option value="B">Option B</option>
+            <option value="C">Option C</option>
+            <option value="D">Option D</option>
+        </select><br><br>
+        <button type="submit" style="background:green; color:white; padding:10px 20px; border:none;">Add Question</button>
     </form>
-</div>
-
-<div class="card">
-    <h3>All Questions</h3>
-    <table>
-        <thead>
-            <tr style="background-color: #eee;">
-                <th>Question</th>
-                <th>Options</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for q in questions %}
-            <tr>
-                <td>{{ q.question_text }}</td>
-                <td>1: {{ q.option_1 }} | 2: {{ q.option_2 }} | 3: {{ q.option_3 }} | 4: {{ q.option_4 }}</td>
-                <td>
-                    <a href="/delete_question/{{ q.id }}" style="color: red;" onclick="return confirm('Delete this question?')">Delete</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
+    <hr>
+    <h3>মোট প্রশ্ন সংখ্যা: {{ questions|length }}</h3>
+    <a href="/">Home</a>
 </body>
 </html>
