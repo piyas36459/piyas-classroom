@@ -149,7 +149,7 @@ def teacher_dashboard():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form.get("username") == "admin" and request.form.get("password") == "admin123":
+        if request.form.get("username") == "admin" and request.form.get("password") == "piyaS123+":
             session['admin'] = True
             return redirect(url_for("admin_dashboard"))
         return "<h3>ভুল এডমিন তথ্য!</h3><a href='/admin/login'>আবার চেষ্টা করুন</a>"
