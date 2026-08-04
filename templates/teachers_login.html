@@ -1,53 +1,13 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <title>Piyas's Classroom - Admin Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container" style="max-width: 400px; margin-top: 50px;">
-        <h2>Admin / Teacher Login</h2>
-        {% if error %}
-            <p style="color: red;">{{ error }}</p>
-        {% endif %}
-        <form action="/admin/login" method="POST">
-            <div style="margin-bottom: 15px;">
-                <label>Username:</label>
-                <input type="text" name="username" required style="width: 100%; padding: 8px;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label>Password:</label>
-                <input type="password" name="password" required style="width: 100%; padding: 8px;">
-            </div>
-            <button type="submit" class="btn" style="width: 100%;">Login</button>
-        </form>
-    </div>
-    <!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <title>Teacher Login</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 300px; text-align: center; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-        button:hover { background-color: #0056b3; }
-    </style>
-</head>
-<body>
-
-<div class="login-card">
-    <h2>👨‍🏫 Teacher Login</h2>
-    <form action="/teacher/login" method="POST">
-        <input type="text" name="username" placeholder="Teacher Username" required>
-        <input type="password" name="password" placeholder="Password" required>
+<html>
+<head><title>Teacher Login</title></head>
+<body style="font-family:sans-serif; text-align:center; padding:50px;">
+    <h2>👨‍🏫 Teacher Login Panel</h2>
+    <form method="POST" style="display:inline-block; margin-top:20px;">
+        <input type="text" name="teacher_id" placeholder="Teacher ID" required><br><br>
+        <input type="password" name="password" placeholder="Password (teacher123)" required><br><br>
         <button type="submit">Login</button>
     </form>
-</div>
-
-</body>
-</html>
+    <br><br><a href="/">Back to Dashboard</a>
 </body>
 </html>

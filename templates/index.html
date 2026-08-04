@@ -5,106 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Piyas Classroom - Main Dashboard</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .container {
-            background: #ffffff;
-            padding: 40px 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 850px;
-            width: 100%;
-        }
-        h1 {
-            color: #2c3e50;
-            font-size: 32px;
-            margin-bottom: 10px;
-        }
-        p {
-            color: #7f8c8d;
-            font-size: 16px;
-            margin-bottom: 40px;
-        }
-        .portal-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 25px;
-        }
-        .card {
-            background: #ffffff;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 30px 20px;
-            text-decoration: none;
-            color: #333;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 20px rgba(0,0,0,0.12);
-        }
-        .icon {
-            font-size: 50px;
-            margin-bottom: 15px;
-        }
-        .card h3 {
-            font-size: 20px;
-            margin-bottom: 8px;
-            color: #2d3748;
-        }
-        .card span {
-            font-size: 13px;
-            color: #718096;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f0f4f8; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #ffffff; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); max-width: 900px; width: 100%; text-align: center; }
+        h1 { color: #1e293b; margin-bottom: 8px; font-size: 32px; }
+        p.subtitle { color: #64748b; margin-bottom: 35px; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 25px 20px; text-decoration: none; color: #334155; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+        .icon { font-size: 45px; margin-bottom: 12px; }
+        .card h3 { font-size: 18px; margin-bottom: 6px; color: #0f172a; }
+        .card p { font-size: 13px; color: #64748b; }
         
-        /* Hover Effects */
-        .student:hover { border-color: #3182ce; background: #ebf8ff; }
-        .teacher:hover { border-color: #38a169; background: #f0fff4; }
-        .admin:hover { border-color: #e53e3e; background: #fff5f5; }
+        /* Specific Styles */
+        .card.student:hover { border-color: #2563eb; background: #eff6ff; }
+        .card.teacher:hover { border-color: #16a34a; background: #f0fdf4; }
+        .card.admin:hover { border-color: #dc2626; background: #fef2f2; }
+        .card.course:hover { border-color: #9333ea; background: #faf5ff; }
+        .card.contact:hover { border-color: #ea580c; background: #fff7ed; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>Welcome to Piyas Classroom</h1>
-    <p>আপনার পোর্টাল নির্বাচন করুন এবং আইডি-পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+    <p class="subtitle">আপনার প্রয়োজন অনুযায়ী নিচের যেকোনো অপশনে প্রবেশ করুন</p>
 
-    <div class="portal-grid">
-        <!-- Student Card -->
-        <a href="/login" class="card student">
+    <div class="grid-container">
+        <!-- 1. Student Login -->
+        <a href="/student/login" class="card student">
             <div class="icon">🎓</div>
-            <h3>Student Portal</h3>
-            <span>পরীক্ষা দেওয়ার জন্য এখানে চাপুন</span>
+            <h3>Student Login</h3>
+            <p>পরীক্ষায় অংশগ্রহণ ও কোর্স কিনতে লগইন করুন</p>
         </a>
 
-        <!-- Teacher Card -->
+        <!-- 2. Teacher Login -->
         <a href="/teacher/login" class="card teacher">
             <div class="icon">👨‍🏫</div>
-            <h3>Teacher Portal</h3>
-            <span>প্রশ্ন তৈরি ও ম্যানেজ করতে চাপুন</span>
+            <h3>Teacher Login</h3>
+            <p>প্রশ্ন তৈরি এবং উত্তর দিতে প্রবেশ করুন</p>
         </a>
 
-        <!-- Admin Card -->
+        <!-- 3. Admin Login -->
         <a href="/admin/login" class="card admin">
             <div class="icon">👑</div>
-            <h3>Admin Portal</h3>
-            <span>ইউজার পারমিশন নিয়ন্ত্রণ করতে চাপুন</span>
+            <h3>Admin Login</h3>
+            <p>ইউজার ও কনটেন্ট নিয়ন্ত্রণ করতে প্রবেশ করুন</p>
+        </a>
+
+        <!-- 4. Purchase Course -->
+        <a href="/courses" class="card course">
+            <div class="icon">📚</div>
+            <h3>Purchase Course</h3>
+            <p>আমাদের সব এক্সক্লুসিভ কোর্সসমূহ দেখুন</p>
+        </a>
+
+        <!-- 5. Contact Us -->
+        <a href="/contact" class="card contact">
+            <div class="icon">📞</div>
+            <h3>Contact Us</h3>
+            <p>যেকোনো সহায়তার জন্য যোগাযোগ করুন</p>
         </a>
     </div>
 </div>
