@@ -1,13 +1,28 @@
 <!DOCTYPE html>
-<html>
-<head><title>Student Login</title></head>
-<body style="font-family:sans-serif; text-align:center; padding:50px;">
-    <h2>🎓 Student Login Panel</h2>
-    <form method="POST" style="display:inline-block; margin-top:20px;">
-        <input type="text" name="name" placeholder="Student Name" required><br><br>
-        <input type="text" name="student_id" placeholder="Student ID" required><br><br>
-        <button type="submit">Login to Exam & Courses</button>
-    </form>
-    <br><br><a href="/">Back to Dashboard</a>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Student Login</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        a { color: #007bff; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎓 Student Login</h2>
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required><br>
+            <input type="password" name="password" placeholder="Password" required><br>
+            <button type="submit">Login to Exam</button>
+        </form>
+        <br>
+        <p>নতুন স্টুডেন্ট?</p>
+        <a href="/student/register">এখানে রেজিস্ট্রেশন করুন</a>
+        <br><br>
+        <a href="/">← Home</a>
+    </div>
 </body>
 </html>

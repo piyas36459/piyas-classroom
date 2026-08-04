@@ -1,29 +1,76 @@
 <!DOCTYPE html>
-<html>
-<head><title>Admin Panel</title></head>
-<body style="font-family:sans-serif; max-width:800px; margin:auto; padding:20px;">
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Admin Control Panel</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: auto; padding: 20px; }
+        .section { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #ddd; }
+        .btn-approve { color: green; text-decoration: none; font-weight: bold; margin-left: 10px; }
+        .btn-remove { color: red; text-decoration: none; font-weight: bold; margin-left: 10px; }
+        li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
     <h2>👑 Admin Control Panel</h2>
-    <h3>Pending Teacher Requests</h3>
-    {% if pending %}
+    <a href="/">Logout & Home</a>
+    <hr><br>
+
+    <!-- Student Management -->
+    <div class="section">
+        <h3>🎓 Student Management (Exam Permission)</h3>
+        <h4>Pending Approval Requests:</h4>
+        {% if p_students %}
+            <ul>
+            {% for s in p_students %}
+                <li>
+                    <b>{{ s.name }}</b> ({{ s.username }}) 
+                    <a href="/admin/approve_student/{{ s.id }}" class="btn-approve">[Give Permission]</a>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p style="color: #777;">কোনো পেন্ডিং স্টুডেন্ট নেই।</p>
+        {% endif %}
+
+        <h4>Approved Students (Can take exam):</h4>
         <ul>
-        {% for t in pending %}
+        {% for s in a_students %}
             <li>
-                <b>{{ t.name }}</b> ({{ t.username }})
-                <a href="/admin/approve/{{ t.id }}" style="color:green; margin-left:10px;">[Approve]</a>
-                <a href="/admin/decline/{{ t.id }}" style="color:red; margin-left:10px;">[Decline]</a>
+                {{ s.name }} ({{ s.username }}) 
+                <a href="/admin/remove_student/{{ s.id }}" class="btn-remove">[Remove Permission]</a>
             </li>
         {% endfor %}
         </ul>
-    {% else %}
-        <p>কোনো পেন্ডিং রিকোয়েস্ট নেই।</p>
-    {% endif %}
-    <hr>
-    <h3>Approved Teachers</h3>
-    <ul>
-    {% for t in approved %}
-        <li>{{ t.name }} ({{ t.username }})</li>
-    {% endfor %}
-    </ul>
-    <br><a href="/">Logout & Home</a>
+    </div>
+
+    <!-- Teacher Management -->
+    <div class="section">
+        <h3>👨‍🏫 Teacher Management</h3>
+        <h4>Pending Teacher Requests:</h4>
+        {% if p_teachers %}
+            <ul>
+            {% for t in p_teachers %}
+                <li>
+                    <b>{{ t.name }}</b> ({{ t.username }}) 
+                    <a href="/admin/approve_teacher/{{ t.id }}" class="btn-approve">[Approve]</a>
+                    <a href="/admin/remove_teacher/{{ t.id }}" class="btn-remove">[Decline]</a>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p style="color: #777;">কোনো পেন্ডিং শিক্ষক নেই।</p>
+        {% endif %}
+
+        <h4>Approved Teachers:</h4>
+        <ul>
+        {% for t in a_teachers %}
+            <li>
+                {{ t.name }} ({{ t.username }}) 
+                <a href="/admin/remove_teacher/{{ t.id }}" class="btn-remove">[Delete Account]</a>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+
 </body>
 </html>

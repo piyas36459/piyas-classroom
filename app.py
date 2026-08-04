@@ -9,6 +9,13 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 # ================= Database Models =================
+class Student(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password = db.Column(db.String(50), nullable=False)
+    is_approved = db.Column(db.Boolean, default=False)
+
 class Teacher(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -35,11 +42,35 @@ def home():
     return render_template("index.html")
 
 # --- Student Routes ---
+@app.route("/student/register", methods=["GET", "POST"])
+def student_register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        if Student.query.filter_by(username=username).first():
+            return "<h3>এই ইউজারনেমটি আগেই নেওয়া হয়েছে!</h3><a href='/student/register'>আবার চেষ্টা করুন</a>"
+        
+        new_student = Student(
+            name=request.form.get("name"),
+            username=username,
+            password=request.form.get("password")
+        )
+        db.session.add(new_student)
+        db.session.commit()
+        return "<h3>রেজিস্ট্রেশন সফল! Admin এপ্রুভ করলে পরীক্ষা দিতে পারবেন।</h3><a href='/'>হোম পেজে ফিরুন</a>"
+    return render_template("student_register.html")
+
 @app.route("/student/login", methods=["GET", "POST"])
 def student_login():
     if request.method == "POST":
-        session['student'] = request.form.get("name")
-        return redirect(url_for("exam"))
+        username = request.form.get("username")
+        password = request.form.get("password")
+        student = Student.query.filter_by(username=username, password=password).first()
+        if student:
+            if not student.is_approved:
+                return "<h3>আপনার একাউন্ট এখনো Admin এপ্রুভ করেনি বা পারমিশন রিমুভ করা হয়েছে!</h3><a href='/'>হোমে ফিরুন</a>"
+            session['student'] = student.name
+            return redirect(url_for("exam"))
+        return "<h3>ভুল ইউজারনেম বা পাসওয়ার্ড!</h3><a href='/student/login'>আবার চেষ্টা করুন</a>"
     return render_template("student_login.html")
 
 @app.route("/exam", methods=["GET", "POST"])
@@ -48,6 +79,8 @@ def exam():
         return redirect(url_for("student_login"))
     
     questions = Question.query.all()
+    total_time_minutes = len(questions)  # ১ প্রশ্ন = ১ মিনিট
+    
     if request.method == "POST":
         score = 0
         total = len(questions)
@@ -55,18 +88,17 @@ def exam():
             selected = request.form.get(f"q_{q.id}")
             if selected == q.correct_option:
                 score += 1
-        return f"<div style='text-align:center; font-family:sans-serif; margin-top:50px;'><h2>পরীক্ষা সম্পন্ন হয়েছে!</h2><h3>আপনার স্কোর: {score} / {total}</h3><a href='/'>ড্যাশবোর্ডে ফিরুন</a></div>"
+        return f"<div style='text-align:center; font-family:sans-serif; margin-top:50px;'><h2>পরীক্ষা সফলভাবে সাবমিট হয়েছে!</h2><h3>আপনার স্কোর: {score} / {total}</h3><a href='/'>ড্যাশবোর্ডে ফিরুন</a></div>"
         
-    return render_template("exam.html", questions=questions, student_name=session['student'])
+    return render_template("exam.html", questions=questions, student_name=session['student'], time_limit=total_time_minutes)
 
 # --- Teacher Routes ---
 @app.route("/teacher/register", methods=["GET", "POST"])
 def teacher_register():
     if request.method == "POST":
         username = request.form.get("username")
-        existing_user = Teacher.query.filter_by(username=username).first()
-        if existing_user:
-            return "<h3>এই ইউজারনেমটি আগেই ব্যবহার করা হয়েছে!</h3><a href='/teacher/register'>আবার চেষ্টা করুন</a>"
+        if Teacher.query.filter_by(username=username).first():
+            return "<h3>এই ইউজারনেমটি নেওয়া হয়েছে!</h3><a href='/teacher/register'>আবার চেষ্টা করুন</a>"
             
         new_teacher = Teacher(
             name=request.form.get("name"),
@@ -89,7 +121,7 @@ def teacher_login():
                 return "<h3>আপনার একাউন্ট এখনো Admin এপ্রুভ করেনি!</h3><a href='/'>হোম পেজে ফিরুন</a>"
             session['teacher'] = teacher.name
             return redirect(url_for("teacher_dashboard"))
-        return "<h3>ভুল ইউজারনেম বা পাসওয়ার্ড!</h3><a href='/teacher/login'>আবার চেষ্টা করুন</a>"
+        return "<h3>ভুল তথ্য!</h3><a href='/teacher/login'>আবার চেষ্টা করুন</a>"
     return render_template("teacher_login.html")
 
 @app.route("/teacher/dashboard", methods=["GET", "POST"])
@@ -108,7 +140,7 @@ def teacher_dashboard():
         )
         db.session.add(new_q)
         db.session.commit()
-        flash("প্রশ্ন সফলভাবে যোগ করা হয়েছে!")
+        flash("প্রশ্ন যোগ করা হয়েছে!")
         
     questions = Question.query.all()
     return render_template("teacher_dashboard.html", questions=questions, teacher_name=session['teacher'])
@@ -127,33 +159,48 @@ def admin_login():
 def admin_dashboard():
     if 'admin' not in session:
         return redirect(url_for("admin_login"))
+    
     pending_teachers = Teacher.query.filter_by(is_approved=False).all()
     approved_teachers = Teacher.query.filter_by(is_approved=True).all()
-    return render_template("admin_dashboard.html", pending=pending_teachers, approved=approved_teachers)
+    
+    pending_students = Student.query.filter_by(is_approved=False).all()
+    approved_students = Student.query.filter_by(is_approved=True).all()
+    
+    return render_template("admin_dashboard.html", 
+                           p_teachers=pending_teachers, a_teachers=approved_teachers,
+                           p_students=pending_students, a_students=approved_students)
 
-@app.route("/admin/approve/<int:id>")
+# Teacher Approve/Remove
+@app.route("/admin/approve_teacher/<int:id>")
 def approve_teacher(id):
-    teacher = Teacher.query.get(id)
-    if teacher:
-        teacher.is_approved = True
-        db.session.commit()
+    t = Teacher.query.get(id)
+    if t: t.is_approved = True; db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
-@app.route("/admin/decline/<int:id>")
-def decline_teacher(id):
-    teacher = Teacher.query.get(id)
-    if teacher:
-        db.session.delete(teacher)
-        db.session.commit()
+@app.route("/admin/remove_teacher/<int:id>")
+def remove_teacher(id):
+    t = Teacher.query.get(id)
+    if t: db.session.delete(t); db.session.commit()
+    return redirect(url_for("admin_dashboard"))
+
+# Student Approve/Remove
+@app.route("/admin/approve_student/<int:id>")
+def approve_student(id):
+    s = Student.query.get(id)
+    if s: s.is_approved = True; db.session.commit()
+    return redirect(url_for("admin_dashboard"))
+
+@app.route("/admin/remove_student/<int:id>")
+def remove_student(id):
+    s = Student.query.get(id)
+    if s: s.is_approved = False; db.session.commit()  # Permission removed
     return redirect(url_for("admin_dashboard"))
 
 @app.route("/courses")
-def courses():
-    return render_template("courses.html")
+def courses(): return render_template("courses.html")
 
 @app.route("/contact")
-def contact():
-    return render_template("contact.html")
+def contact(): return render_template("contact.html")
 
 if __name__ == "__main__":
     app.run(debug=True)
