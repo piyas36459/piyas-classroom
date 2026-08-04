@@ -55,7 +55,7 @@ def exam():
             selected = request.form.get(f"q_{q.id}")
             if selected == q.correct_option:
                 score += 1
-        return f"<h2>পরীক্ষা সম্পন্ন হয়েছে!</h2><h3>আপনার স্কোর: {score} / {total}</h3><a href='/'>ড্যাশবোর্ডে ফিরুন</a>"
+        return f"<div style='text-align:center; font-family:sans-serif; margin-top:50px;'><h2>পরীক্ষা সম্পন্ন হয়েছে!</h2><h3>আপনার স্কোর: {score} / {total}</h3><a href='/'>ড্যাশবোর্ডে ফিরুন</a></div>"
         
     return render_template("exam.html", questions=questions, student_name=session['student'])
 
@@ -63,14 +63,19 @@ def exam():
 @app.route("/teacher/register", methods=["GET", "POST"])
 def teacher_register():
     if request.method == "POST":
+        username = request.form.get("username")
+        existing_user = Teacher.query.filter_by(username=username).first()
+        if existing_user:
+            return "<h3>এই ইউজারনেমটি আগেই ব্যবহার করা হয়েছে!</h3><a href='/teacher/register'>আবার চেষ্টা করুন</a>"
+            
         new_teacher = Teacher(
             name=request.form.get("name"),
-            username=request.form.get("username"),
+            username=username,
             password=request.form.get("password")
         )
         db.session.add(new_teacher)
         db.session.commit()
-        return "<h3>রেজিস্ট্রেশন সফল! এডমিন এপ্রুভ করলে আপনি লগইন করতে পারবেন।</h3><a href='/'>হোম পেজে ফিরুন</a>"
+        return "<h3>রেজিস্ট্রেশন রিকোয়েস্ট সফল! Admin এপ্রুভ করলে লগইন করতে পারবেন।</h3><a href='/'>হোম পেজে ফিরুন</a>"
     return render_template("teacher_register.html")
 
 @app.route("/teacher/login", methods=["GET", "POST"])
@@ -81,10 +86,10 @@ def teacher_login():
         teacher = Teacher.query.filter_by(username=username, password=password).first()
         if teacher:
             if not teacher.is_approved:
-                return "<h3>আপনার একাউন্ট এখনো এডমিন এপ্রুভ করেনি!</h3><a href='/'>হোম পেজে ফিরুন</a>"
+                return "<h3>আপনার একাউন্ট এখনো Admin এপ্রুভ করেনি!</h3><a href='/'>হোম পেজে ফিরুন</a>"
             session['teacher'] = teacher.name
             return redirect(url_for("teacher_dashboard"))
-        return "ভুল আইডি বা পাসওয়ার্ড! <a href='/teacher/login'>আবার চেষ্টা করুন</a>"
+        return "<h3>ভুল ইউজারনেম বা পাসওয়ার্ড!</h3><a href='/teacher/login'>আবার চেষ্টা করুন</a>"
     return render_template("teacher_login.html")
 
 @app.route("/teacher/dashboard", methods=["GET", "POST"])
@@ -106,7 +111,7 @@ def teacher_dashboard():
         flash("প্রশ্ন সফলভাবে যোগ করা হয়েছে!")
         
     questions = Question.query.all()
-    return render_template("teacher_dashboard.html", questions=questions)
+    return render_template("teacher_dashboard.html", questions=questions, teacher_name=session['teacher'])
 
 # --- Admin Routes ---
 @app.route("/admin/login", methods=["GET", "POST"])
@@ -115,7 +120,7 @@ def admin_login():
         if request.form.get("username") == "admin" and request.form.get("password") == "admin123":
             session['admin'] = True
             return redirect(url_for("admin_dashboard"))
-        return "ভুল এডমিন তথ্য! <a href='/admin/login'>আবার চেষ্টা করুন</a>"
+        return "<h3>ভুল এডমিন তথ্য!</h3><a href='/admin/login'>আবার চেষ্টা করুন</a>"
     return render_template("admin_login.html")
 
 @app.route("/admin/dashboard")
