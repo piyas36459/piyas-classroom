@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Exam Leaderboard</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; background: #f8f9fa; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #007bff; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .rank { font-weight: bold; color: #d9534f; }
+        a { text-decoration: none; color: #007bff; display: inline-block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🏆 Exam Leaderboard</h2>
+        <p>সব স্টুডেন্টের পরীক্ষার ফলাফল র‍্যাংক অনুযায়ী নিচে দেওয়া হলো:</p>
+        
+        <table>
+            <tr>
+                <th>র‍্যাংক</th>
+                <th>স্টুডেন্টের নাম</th>
+                <th>স্কোর</th>
+            </tr>
+            {% for r in results %}
+            <tr>
+                <td class="rank">#{{ loop.index }}</td>
+                <td>{{ r.student_name }}</td>
+                <td><b>{{ r.score }}</b> / {{ r.total_questions }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <a href="/">← ড্যাশবোর্ডে ফিরুন</a>
+    </div>
+</body>
+</html>

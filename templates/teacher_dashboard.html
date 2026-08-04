@@ -1,26 +1,64 @@
 <!DOCTYPE html>
-<html>
-<head><title>Teacher Dashboard</title></head>
-<body style="font-family:sans-serif; max-width:700px; margin:auto; padding:20px;">
-    <h2>👨‍🏫 Add MCQ Question</h2>
-    <form method="POST" style="background:#f4f4f4; padding:20px; border-radius:8px;">
-        <p><b>প্রশ্ন:</b></p>
-        <textarea name="question" style="width:100%;" required></textarea><br><br>
-        <input type="text" name="option_a" placeholder="Option A" required><br><br>
-        <input type="text" name="option_b" placeholder="Option B" required><br><br>
-        <input type="text" name="option_c" placeholder="Option C" required><br><br>
-        <input type="text" name="option_d" placeholder="Option D" required><br><br>
-        <p><b>সঠিক উত্তর:</b></p>
-        <select name="correct_option" required>
-            <option value="A">Option A</option>
-            <option value="B">Option B</option>
-            <option value="C">Option C</option>
-            <option value="D">Option D</option>
-        </select><br><br>
-        <button type="submit" style="background:green; color:white; padding:10px 20px; border:none;">Add Question</button>
-    </form>
-    <hr>
-    <h3>মোট প্রশ্ন সংখ্যা: {{ questions|length }}</h3>
-    <a href="/">Home</a>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+        .box { background: #f4f4f4; padding: 20px; border-radius: 8px; margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border: 1px solid #ccc; text-align: left; }
+        th { background: #28a745; color: white; }
+    </style>
+</head>
+<body>
+    <h2>👨‍🏫 Teacher Dashboard - Welcome {{ teacher_name }}</h2>
+    <a href="/">Logout & Home</a> | <a href="/leaderboard">View Public Leaderboard</a>
+    <hr><br>
+
+    <!-- Add Question -->
+    <div class="box">
+        <h3>➕ Add MCQ Question</h3>
+        <form method="POST">
+            <p><b>প্রশ্ন:</b></p>
+            <textarea name="question" style="width:100%; height:60px;" required></textarea><br><br>
+            <input type="text" name="option_a" placeholder="Option A" required>
+            <input type="text" name="option_b" placeholder="Option B" required><br><br>
+            <input type="text" name="option_c" placeholder="Option C" required>
+            <input type="text" name="option_d" placeholder="Option D" required><br><br>
+            <p><b>সঠিক উত্তর:</b></p>
+            <select name="correct_option" required>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+            </select><br><br>
+            <button type="submit" style="background:green; color:white; padding:10px 20px; border:none; cursor:pointer;">Add Question</button>
+        </form>
+    </div>
+
+    <!-- Student Exam Results -->
+    <div class="box">
+        <h3>📊 Student Exam Marks & Results</h3>
+        {% if results %}
+            <table>
+                <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Marks Obtained</th>
+                </tr>
+                {% for r in results %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ r.student_name }}</td>
+                    <td><b>{{ r.score }}</b> / {{ r.total_questions }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>এখনো কোনো স্টুডেন্ট পরীক্ষা দেয়নি।</p>
+        {% endif %}
+    </div>
+
 </body>
 </html>

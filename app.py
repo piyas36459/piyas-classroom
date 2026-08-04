@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "piyas_classroom_secret_key"
@@ -32,6 +33,14 @@ class Question(db.Model):
     option_d = db.Column(db.String(200), nullable=False)
     correct_option = db.Column(db.String(10), nullable=False)
 
+# NEW: Exam Result Model for Leaderboard
+class ExamResult(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_name = db.Column(db.String(100), nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    total_questions = db.Column(db.Integer, nullable=False)
+    date_submitted = db.Column(db.DateTime, default=datetime.utcnow)
+
 with app.app_context():
     db.create_all()
 
@@ -40,6 +49,12 @@ with app.app_context():
 @app.route("/")
 def home():
     return render_template("index.html")
+
+# --- Leaderboard Route ---
+@app.route("/leaderboard")
+def leaderboard():
+    results = ExamResult.query.order_by(ExamResult.score.desc()).all()
+    return render_template("leaderboard.html", results=results)
 
 # --- Student Routes ---
 @app.route("/student/register", methods=["GET", "POST"])
@@ -79,7 +94,7 @@ def exam():
         return redirect(url_for("student_login"))
     
     questions = Question.query.all()
-    total_time_minutes = len(questions)  # ১ প্রশ্ন = ১ মিনিট
+    total_time_minutes = len(questions)
     
     if request.method == "POST":
         score = 0
@@ -88,7 +103,17 @@ def exam():
             selected = request.form.get(f"q_{q.id}")
             if selected == q.correct_option:
                 score += 1
-        return f"<div style='text-align:center; font-family:sans-serif; margin-top:50px;'><h2>পরীক্ষা সফলভাবে সাবমিট হয়েছে!</h2><h3>আপনার স্কোর: {score} / {total}</h3><a href='/'>ড্যাশবোর্ডে ফিরুন</a></div>"
+        
+        # Save Result to Database
+        result = ExamResult(
+            student_name=session['student'],
+            score=score,
+            total_questions=total
+        )
+        db.session.add(result)
+        db.session.commit()
+        
+        return redirect(url_for("leaderboard"))
         
     return render_template("exam.html", questions=questions, student_name=session['student'], time_limit=total_time_minutes)
 
@@ -143,13 +168,14 @@ def teacher_dashboard():
         flash("প্রশ্ন যোগ করা হয়েছে!")
         
     questions = Question.query.all()
-    return render_template("teacher_dashboard.html", questions=questions, teacher_name=session['teacher'])
+    results = ExamResult.query.order_by(ExamResult.score.desc()).all() # Teacher can view all scores
+    return render_template("teacher_dashboard.html", questions=questions, teacher_name=session['teacher'], results=results)
 
 # --- Admin Routes ---
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form.get("username") == "admin" and request.form.get("password") == "piyaS123+":
+        if request.form.get("username") == "admin" and request.form.get("password") == "admin123":
             session['admin'] = True
             return redirect(url_for("admin_dashboard"))
         return "<h3>ভুল এডমিন তথ্য!</h3><a href='/admin/login'>আবার চেষ্টা করুন</a>"
@@ -170,7 +196,6 @@ def admin_dashboard():
                            p_teachers=pending_teachers, a_teachers=approved_teachers,
                            p_students=pending_students, a_students=approved_students)
 
-# Teacher Approve/Remove
 @app.route("/admin/approve_teacher/<int:id>")
 def approve_teacher(id):
     t = Teacher.query.get(id)
@@ -183,7 +208,6 @@ def remove_teacher(id):
     if t: db.session.delete(t); db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
-# Student Approve/Remove
 @app.route("/admin/approve_student/<int:id>")
 def approve_student(id):
     s = Student.query.get(id)
@@ -193,7 +217,7 @@ def approve_student(id):
 @app.route("/admin/remove_student/<int:id>")
 def remove_student(id):
     s = Student.query.get(id)
-    if s: s.is_approved = False; db.session.commit()  # Permission removed
+    if s: s.is_approved = False; db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
 @app.route("/courses")
