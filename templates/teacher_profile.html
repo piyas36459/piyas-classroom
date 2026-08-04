@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Teacher Profile</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 320px; text-align: center; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #6f42c1; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>👤 Teacher Profile</h2>
+        <form method="POST">
+            <p style="text-align:left;"><b>Name:</b></p>
+            <input type="text" name="name" value="{{ teacher.name }}" required><br>
+            <p style="text-align:left;"><b>Password:</b></p>
+            <input type="password" name="password" value="{{ teacher.password }}" required><br>
+            <button type="submit">Update Profile</button>
+        </form>
+        <br><a href="/teacher/dashboard">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

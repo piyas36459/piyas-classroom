@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Leaderboard</title>
+    <style>
+        body { font-family: sans-serif; max-width: 650px; margin: 40px auto; padding: 20px; background: #f9f9f9; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #0284c7; color: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🏆 Student Leaderboard</h2>
+        <table>
+            <tr><th>র‍্যাংক</th><th>স্টুডেন্টের নাম</th><th>স্কোর</th></tr>
+            {% for r in results %}
+            <tr>
+                <td><b>#{{ loop.index }}</b></td>
+                <td>{{ r.student_name }}</td>
+                <td><b>{{ r.score }}</b> / {{ r.total_questions }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <br><a href="/teacher/dashboard">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

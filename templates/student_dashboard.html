@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Student Portal</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 450px; width: 100%; }
+        .btn-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 25px; }
+        .btn { padding: 15px; background: #0284c7; color: white; border-radius: 8px; text-decoration: none; font-size: 18px; font-weight: bold; transition: 0.3s; }
+        .btn:hover { background: #0369a1; }
+        .logout { color: red; text-decoration: none; margin-top: 20px; display: inline-block; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎓 Welcome, {{ student_name }}</h2>
+        <p>আপনার ড্যাশবোর্ডে স্বাগতম</p>
+        <div class="btn-grid">
+            <a href="/student/exam" class="btn" style="background:#2563eb;">📝 1. Exam</a>
+            <a href="/student/result" class="btn" style="background:#16a34a;">📊 2. Result</a>
+            <a href="/student/profile" class="btn" style="background:#9333ea;">👤 3. Profile</a>
+        </div>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+</body>
+</html>

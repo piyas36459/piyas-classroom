@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>My Past Exam Results</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f9f9f9; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #16a34a; color: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📊 My Past Exam Results</h2>
+        {% if results %}
+            <table>
+                <tr><th>তারিখ</th><th>প্রাপ্ত নম্বর</th></tr>
+                {% for r in results %}
+                <tr>
+                    <td>{{ r.date_submitted.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><b>{{ r.score }}</b> / {{ r.total_questions }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>আপনি এখনো কোনো পরীক্ষা দেননি।</p>
+        {% endif %}
+        <br><a href="/student/dashboard">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

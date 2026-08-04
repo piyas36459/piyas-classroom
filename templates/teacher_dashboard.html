@@ -1,64 +1,25 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <title>Teacher Dashboard</title>
+    <meta charset="UTF-8"><title>Teacher Portal</title>
     <style>
-        body { font-family: sans-serif; max-width: 800px; margin: auto; padding: 20px; }
-        .box { background: #f4f4f4; padding: 20px; border-radius: 8px; margin-bottom: 25px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 10px; border: 1px solid #ccc; text-align: left; }
-        th { background: #28a745; color: white; }
+        body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 450px; width: 100%; }
+        .btn-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 25px; }
+        .btn { padding: 15px; color: white; border-radius: 8px; text-decoration: none; font-size: 18px; font-weight: bold; }
+        .logout { color: red; text-decoration: none; margin-top: 20px; display: inline-block; font-size: 14px; }
     </style>
 </head>
 <body>
-    <h2>👨‍🏫 Teacher Dashboard - Welcome {{ teacher_name }}</h2>
-    <a href="/">Logout & Home</a> | <a href="/leaderboard">View Public Leaderboard</a>
-    <hr><br>
-
-    <!-- Add Question -->
-    <div class="box">
-        <h3>➕ Add MCQ Question</h3>
-        <form method="POST">
-            <p><b>প্রশ্ন:</b></p>
-            <textarea name="question" style="width:100%; height:60px;" required></textarea><br><br>
-            <input type="text" name="option_a" placeholder="Option A" required>
-            <input type="text" name="option_b" placeholder="Option B" required><br><br>
-            <input type="text" name="option_c" placeholder="Option C" required>
-            <input type="text" name="option_d" placeholder="Option D" required><br><br>
-            <p><b>সঠিক উত্তর:</b></p>
-            <select name="correct_option" required>
-                <option value="A">Option A</option>
-                <option value="B">Option B</option>
-                <option value="C">Option C</option>
-                <option value="D">Option D</option>
-            </select><br><br>
-            <button type="submit" style="background:green; color:white; padding:10px 20px; border:none; cursor:pointer;">Add Question</button>
-        </form>
+    <div class="card">
+        <h2>👨‍🏫 Welcome, {{ teacher_name }}</h2>
+        <p>শিক্ষক ড্যাশবোর্ডে স্বাগতম</p>
+        <div class="btn-grid">
+            <a href="/teacher/add_question" class="btn" style="background:#28a745;">➕ 1. Add Question</a>
+            <a href="/teacher/leaderboard" class="btn" style="background:#0284c7;">🏆 2. Leaderboard</a>
+            <a href="/teacher/profile" class="btn" style="background:#6f42c1;">👤 3. Profile</a>
+        </div>
+        <a href="/logout" class="logout">Logout</a>
     </div>
-
-    <!-- Student Exam Results -->
-    <div class="box">
-        <h3>📊 Student Exam Marks & Results</h3>
-        {% if results %}
-            <table>
-                <tr>
-                    <th>#</th>
-                    <th>Student Name</th>
-                    <th>Marks Obtained</th>
-                </tr>
-                {% for r in results %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ r.student_name }}</td>
-                    <td><b>{{ r.score }}</b> / {{ r.total_questions }}</td>
-                </tr>
-                {% endfor %}
-            </table>
-        {% else %}
-            <p>এখনো কোনো স্টুডেন্ট পরীক্ষা দেয়নি।</p>
-        {% endif %}
-    </div>
-
 </body>
 </html>

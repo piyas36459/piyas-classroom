@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>Add Question</title>
+    <style>
+        body { font-family: sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f9f9f9; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input, textarea, select { width: 95%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; width: 100%; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>➕ Add MCQ Question</h2>
+        <form method="POST">
+            <textarea name="question" placeholder="প্রশ্ন লিখুন..." required></textarea>
+            <input type="text" name="option_a" placeholder="Option A" required>
+            <input type="text" name="option_b" placeholder="Option B" required>
+            <input type="text" name="option_c" placeholder="Option C" required>
+            <input type="text" name="option_d" placeholder="Option D" required>
+            <p><b>Correct Option:</b></p>
+            <select name="correct_option" required>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+            </select><br><br>
+            <button type="submit">Save Question</button>
+        </form>
+        <hr><p>মোট প্রশ্ন সংখ্যা: <b>{{ questions|length }}</b> টি</p>
+        <a href="/teacher/dashboard">← Back to Dashboard</a>
+    </div>
+</body>
+</html>
