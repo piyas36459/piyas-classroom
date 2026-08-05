@@ -1,10 +1,21 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "piyas_classroom_secret_key"
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///classroom.db'
+
+# ================= Permanent Database Configuration =================
+DATABASE_URL = os.environ.get(
+    'DATABASE_URL', 
+    'postgresql://my_database_o5yy_user:2lQ26JyhEd5GVzlGomHH4AF74dPSF4LA@dpg-d9pn8degekts739qri10-a/my_database_o5yy'
+)
+
+if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -105,7 +116,6 @@ def student_exam():
             if selected == q.correct_option:
                 score += 1
         
-        # Save Result
         result = ExamResult(
             student_id=session['student_id'],
             student_name=session['student_name'],
@@ -220,7 +230,7 @@ def teacher_profile():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form.get("username") == "admin" and request.form.get("password") == "admin123":
+        if request.form.get("username") == "admin" and request.form.get("password") == "piyaS123+":
             session['admin'] = True
             return redirect(url_for("admin_dashboard"))
         return "<h3>ভুল এডমিন তথ্য!</h3><a href='/admin/login'>আবার চেষ্টা করুন</a>"
