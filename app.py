@@ -1,6 +1,7 @@
 import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import text
 from datetime import datetime
 
 app = Flask(__name__)
@@ -38,7 +39,7 @@ class Teacher(db.Model):
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     question_text = db.Column(db.Text, nullable=False)
-    image_url = db.Column(db.Text, nullable=True) # NEW: Question Image Option
+    image_url = db.Column(db.Text, nullable=True)
     option_a = db.Column(db.String(200), nullable=False)
     option_b = db.Column(db.String(200), nullable=False)
     option_c = db.Column(db.String(200), nullable=False)
@@ -53,8 +54,14 @@ class ExamResult(db.Model):
     total_questions = db.Column(db.Integer, nullable=False)
     date_submitted = db.Column(db.DateTime, default=datetime.utcnow)
 
+# Auto Fix Database Column Issue
 with app.app_context():
     db.create_all()
+    try:
+        db.session.execute(text("ALTER TABLE question ADD COLUMN image_url TEXT;"))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 # ================= Routes =================
 
@@ -195,7 +202,7 @@ def add_question():
     if request.method == "POST":
         new_q = Question(
             question_text=request.form.get("question"),
-            image_url=request.form.get("image_url"), # Image Link
+            image_url=request.form.get("image_url"),
             option_a=request.form.get("option_a"),
             option_b=request.form.get("option_b"),
             option_c=request.form.get("option_c"),
@@ -208,7 +215,6 @@ def add_question():
     questions = Question.query.all()
     return render_template("add_question.html", questions=questions)
 
-# NEW: Delete Question Route
 @app.route("/teacher/delete_question/<int:id>")
 def delete_question(id):
     if 'teacher_id' not in session:
