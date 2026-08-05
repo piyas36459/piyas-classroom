@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8"><title>Add Question</title>
+    <meta charset="UTF-8"><title>Add & Manage Questions</title>
     <style>
-        body { font-family: sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f9f9f9; }
-        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        body { font-family: sans-serif; max-width: 750px; margin: 30px auto; padding: 20px; background: #f9f9f9; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 25px; }
         input, textarea, select { width: 95%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
         button { background: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; width: 100%; cursor: pointer; font-size: 16px; }
+        .q-item { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #0284c7; display: flex; justify-content: space-between; align-items: center; }
+        .del-btn { background: #dc3545; color: white; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 13px; }
+        .q-img { max-width: 120px; max-height: 80px; border-radius: 5px; margin-top: 5px; }
     </style>
 </head>
 <body>
+    <!-- Question Add Form -->
     <div class="card">
         <h2>➕ Add MCQ Question</h2>
         <form method="POST">
             <textarea name="question" placeholder="প্রশ্ন লিখুন..." required></textarea>
+            <input type="url" name="image_url" placeholder="Image URL (ঐচ্ছিক - ছবি থাকলে লিংক দিন)">
             <input type="text" name="option_a" placeholder="Option A" required>
             <input type="text" name="option_b" placeholder="Option B" required>
             <input type="text" name="option_c" placeholder="Option C" required>
@@ -27,8 +32,26 @@
             </select><br><br>
             <button type="submit">Save Question</button>
         </form>
-        <hr><p>মোট প্রশ্ন সংখ্যা: <b>{{ questions|length }}</b> টি</p>
-        <a href="/teacher/dashboard">← Back to Dashboard</a>
+    </div>
+
+    <!-- Existing Questions List with Delete Button -->
+    <div class="card">
+        <h3>📚 All Added Questions ({{ questions|length }} টি)</h3>
+        {% for q in questions %}
+        <div class="q-item">
+            <div>
+                <strong>{{ loop.index }}. {{ q.question_text }}</strong><br>
+                {% if q.image_url %}
+                    <img src="{{ q.image_url }}" class="q-img" alt="Question Image"><br>
+                {% endif %}
+                <small style="color: #666;">সঠিক উত্তর: {{ q.correct_option }}</small>
+            </div>
+            <a href="/teacher/delete_question/{{ q.id }}" class="del-btn" onclick="return confirm('আপনি কি নিশ্চিত এই প্রশ্নটি ডিলিট করতে চান?');">Delete</a>
+        </div>
+        {% else %}
+        <p>এখনো কোনো প্রশ্ন যোগ করা হয়নি।</p>
+        {% endfor %}
+        <br><a href="/teacher/dashboard">← Back to Dashboard</a>
     </div>
 </body>
 </html>

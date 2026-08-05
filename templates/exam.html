@@ -1,64 +1,40 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8"><title>Exam Portal</title>
+    <meta charset="UTF-8"><title>Exam</title>
     <style>
-        body { font-family: sans-serif; max-width: 750px; margin: auto; padding: 20px; background: #f9f9f9; }
-        .timer-box { position: fixed; top: 15px; right: 20px; background: #dc3545; color: white; padding: 12px 20px; border-radius: 8px; font-size: 18px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-        .q-card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #e0e0e0; }
-        button { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        body { font-family: sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f0f4f8; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .q-box { border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .q-img { max-width: 100%; height: auto; max-height: 250px; border-radius: 8px; margin: 10px 0; border: 1px solid #ddd; }
+        .options label { display: block; padding: 8px; background: #f8f9fa; margin: 5px 0; border-radius: 5px; cursor: pointer; }
+        .btn-submit { background: #2563eb; color: white; border: none; padding: 12px; border-radius: 6px; width: 100%; font-size: 16px; cursor: pointer; }
     </style>
 </head>
 <body>
-
-    <div class="timer-box">
-        ⏳ সময় বাকি: <span id="timer">00:00</span>
-    </div>
-
-    <h2>🎓 Exam Panel - {{ student_name }}</h2>
-    <p style="color: #666;">মোট প্রশ্ন: {{ questions|length }} টি | সময়: {{ time_limit }} মিনিট</p>
-    <hr><br>
-
-    <form id="examForm" method="POST">
-        {% for q in questions %}
-            <div class="q-card">
-                <p><b>প্রশ্ন {{ loop.index }}: {{ q.question_text }}</b></p>
-                <label><input type="radio" name="q_{{ q.id }}" value="A"> A) {{ q.option_a }}</label><br><br>
-                <label><input type="radio" name="q_{{ q.id }}" value="B"> B) {{ q.option_b }}</label><br><br>
-                <label><input type="radio" name="q_{{ q.id }}" value="C"> C) {{ q.option_c }}</label><br><br>
-                <label><input type="radio" name="q_{{ q.id }}" value="D"> D) {{ q.option_d }}</label>
+    <div class="card">
+        <h2>📝 Examination - Welcome {{ student_name }}</h2>
+        <form method="POST">
+            {% for q in questions %}
+            <div class="q-box">
+                <p><b>Q{{ loop.index }}: {{ q.question_text }}</b></p>
+                {% if q.image_url %}
+                    <img src="{{ q.image_url }}" class="q-img" alt="Question Image">
+                {% endif %}
+                <div class="options">
+                    <label><input type="radio" name="q_{{ q.id }}" value="A" required> A. {{ q.option_a }}</label>
+                    <label><input type="radio" name="q_{{ q.id }}" value="B"> B. {{ q.option_b }}</label>
+                    <label><input type="radio" name="q_{{ q.id }}" value="C"> C. {{ q.option_c }}</label>
+                    <label><input type="radio" name="q_{{ q.id }}" value="D"> D. {{ q.option_d }}</label>
+                </div>
             </div>
-        {% endfor %}
-        
-        {% if questions %}
-            <button type="submit">Submit Exam</button>
-        {% else %}
-            <h3>এখনো কোনো প্রশ্ন যোগ করা হয়নি!</h3>
-        {% endif %}
-    </form>
-
-    <script>
-        // Timer Logic (1 Question = 1 Minute)
-        let totalMinutes = {{ time_limit }};
-        let timeInSeconds = totalMinutes * 60;
-        let timerElement = document.getElementById("timer");
-
-        let countdown = setInterval(function() {
-            let minutes = Math.floor(timeInSeconds / 60);
-            let seconds = timeInSeconds % 60;
-
-            if (seconds < 10) seconds = "0" + seconds;
-            if (minutes < 10) minutes = "0" + minutes;
-
-            timerElement.innerHTML = minutes + ":" + seconds;
-
-            if (timeInSeconds <= 0) {
-                clearInterval(countdown);
-                alert("সময় শেষ! আপনার উত্তর অটোমেটিক সাবমিট হয়ে যাচ্ছে।");
-                document.getElementById("examForm").submit();
-            }
-            timeInSeconds--;
-        }, 1000);
-    </script>
+            {% endfor %}
+            {% if questions %}
+                <button type="submit" class="btn-submit">Submit Exam</button>
+            {% else %}
+                <p>এখনো কোনো প্রশ্ন যোগ করা হয়নি!</p>
+            {% endif %}
+        </form>
+    </div>
 </body>
 </html>

@@ -38,6 +38,7 @@ class Teacher(db.Model):
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     question_text = db.Column(db.Text, nullable=False)
+    image_url = db.Column(db.Text, nullable=True) # NEW: Question Image Option
     option_a = db.Column(db.String(200), nullable=False)
     option_b = db.Column(db.String(200), nullable=False)
     option_c = db.Column(db.String(200), nullable=False)
@@ -194,6 +195,7 @@ def add_question():
     if request.method == "POST":
         new_q = Question(
             question_text=request.form.get("question"),
+            image_url=request.form.get("image_url"), # Image Link
             option_a=request.form.get("option_a"),
             option_b=request.form.get("option_b"),
             option_c=request.form.get("option_c"),
@@ -205,6 +207,18 @@ def add_question():
         flash("প্রশ্নটি সফলভাবে যুক্ত হয়েছে!")
     questions = Question.query.all()
     return render_template("add_question.html", questions=questions)
+
+# NEW: Delete Question Route
+@app.route("/teacher/delete_question/<int:id>")
+def delete_question(id):
+    if 'teacher_id' not in session:
+        return redirect(url_for("teacher_login"))
+    q = Question.query.get(id)
+    if q:
+        db.session.delete(q)
+        db.session.commit()
+        flash("প্রশ্নটি সফলভাবে মুছে ফেলা হয়েছে!")
+    return redirect(url_for("add_question"))
 
 @app.route("/teacher/leaderboard")
 def teacher_leaderboard():
@@ -230,7 +244,7 @@ def teacher_profile():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form.get("username") == "admin" and request.form.get("password") == "piyaS123+":
+        if request.form.get("username") == "admin" and request.form.get("password") == "admin123":
             session['admin'] = True
             return redirect(url_for("admin_dashboard"))
         return "<h3>ভুল এডমিন তথ্য!</h3><a href='/admin/login'>আবার চেষ্টা করুন</a>"
