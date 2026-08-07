@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8"><title>Admin Control Panel</title>
+    <meta charset="UTF-8">
+    <title>Admin Control Panel</title>
     <style>
         body { font-family: sans-serif; max-width: 900px; margin: auto; padding: 20px; }
         .section { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #ddd; }
         .btn-approve { color: green; text-decoration: none; font-weight: bold; margin-left: 10px; }
         .btn-remove { color: red; text-decoration: none; font-weight: bold; margin-left: 10px; }
         li { margin-bottom: 8px; }
+        .badge { background: #0284c7; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; margin: 0 5px; }
     </style>
 </head>
 <body>
     <h2>👑 Admin Control Panel</h2>
-    <a href="/">Logout & Home</a>
+    <a href="/logout">Logout</a> | <a href="/">Home</a>
     <hr><br>
 
     <!-- Student Management -->
@@ -23,7 +25,9 @@
             <ul>
             {% for s in p_students %}
                 <li>
-                    <b>{{ s.name }}</b> ({{ s.username }}) 
+                    <b>{{ s.name }}</b> 
+                    <span class="badge">{{ s.class_name }}</span> 
+                    ({{ s.username }}) 
                     <a href="/admin/approve_student/{{ s.id }}" class="btn-approve">[Give Permission]</a>
                 </li>
             {% endfor %}
@@ -36,9 +40,13 @@
         <ul>
         {% for s in a_students %}
             <li>
-                {{ s.name }} ({{ s.username }}) 
+                {{ s.name }} 
+                <span class="badge">{{ s.class_name }}</span> 
+                ({{ s.username }}) 
                 <a href="/admin/remove_student/{{ s.id }}" class="btn-remove">[Remove Permission]</a>
             </li>
+        {% else %}
+            <p style="color: #777;">কোনো এপ্রুভড স্টুডেন্ট নেই।</p>
         {% endfor %}
         </ul>
     </div>
@@ -66,8 +74,10 @@
         {% for t in a_teachers %}
             <li>
                 {{ t.name }} ({{ t.username }}) 
-                <a href="/admin/remove_teacher/{{ t.id }}" class="btn-remove">[Delete Account]</a>
+                <a href="/admin/remove_teacher/{{ t.id }}" class="btn-remove" onclick="return confirm('অনুমতি বাতিল করতে চান?');">[Delete Account]</a>
             </li>
+        {% else %}
+            <p style="color: #777;">কোনো এপ্রুভড শিক্ষক নেই।</p>
         {% endfor %}
         </ul>
     </div>

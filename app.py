@@ -1,4 +1,5 @@
 import os
+import requests
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
@@ -27,6 +28,7 @@ class Student(db.Model):
     name = db.Column(db.String(100), nullable=False)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(50), nullable=False)
+    class_name = db.Column(db.String(50), nullable=False, default="Class 10") # NEW CLASS FIELD
     is_approved = db.Column(db.Boolean, default=False)
 
 class Teacher(db.Model):
@@ -38,6 +40,7 @@ class Teacher(db.Model):
 
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    class_name = db.Column(db.String(50), nullable=False, default="Class 10") # NEW CLASS FIELD
     question_text = db.Column(db.Text, nullable=False)
     image_url = db.Column(db.Text, nullable=True)
     option_a = db.Column(db.String(200), nullable=False)
@@ -50,18 +53,26 @@ class ExamResult(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'), nullable=False)
     student_name = db.Column(db.String(100), nullable=False)
+    class_name = db.Column(db.String(50), nullable=False, default="Class 10") # NEW CLASS FIELD
     score = db.Column(db.Integer, nullable=False)
     total_questions = db.Column(db.Integer, nullable=False)
     date_submitted = db.Column(db.DateTime, default=datetime.utcnow)
 
-# Auto Fix Database Column Issue
+# Auto Migration for new Columns
 with app.app_context():
     db.create_all()
-    try:
-        db.session.execute(text("ALTER TABLE question ADD COLUMN image_url TEXT;"))
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
+    queries = [
+        "ALTER TABLE question ADD COLUMN image_url TEXT;",
+        "ALTER TABLE student ADD COLUMN class_name VARCHAR(50) DEFAULT 'Class 10';",
+        "ALTER TABLE question ADD COLUMN class_name VARCHAR(50) DEFAULT 'Class 10';",
+        "ALTER TABLE exam_result ADD COLUMN class_name VARCHAR(50) DEFAULT 'Class 10';"
+    ]
+    for q in queries:
+        try:
+            db.session.execute(text(q))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
 # ================= Routes =================
 
@@ -80,11 +91,12 @@ def student_register():
         new_student = Student(
             name=request.form.get("name"),
             username=username,
-            password=request.form.get("password")
+            password=request.form.get("password"),
+            class_name=request.form.get("class_name") # Student Class
         )
         db.session.add(new_student)
         db.session.commit()
-        return "<h3>রেজিস্ট্রেশন সফল! Admin এপ্রুভ করলে লগইন করতে পারবেন।</h3><a href='/student/login'>লগইন পেজে যান</a>"
+        return "<h3>রেজিস্ট্রেশন সফল! Admin এপ্রুভ করলে আপনার ক্লাসের পরীক্ষা দিতে পারবেন।</h3><a href='/student/login'>লগইন পেজে যান</a>"
     return render_template("student_register.html")
 
 @app.route("/student/login", methods=["GET", "POST"])
@@ -98,6 +110,7 @@ def student_login():
                 return "<h3>আপনার একাউন্ট এখনো Admin এপ্রুভ করেনি!</h3><a href='/'>হোমে ফিরুন</a>"
             session['student_id'] = student.id
             session['student_name'] = student.name
+            session['student_class'] = student.class_name
             return redirect(url_for("student_dashboard"))
         return "<h3>ভুল ইউজারনেম বা পাসওয়ার্ড!</h3><a href='/student/login'>আবার চেষ্টা করুন</a>"
     return render_template("student_login.html")
@@ -106,14 +119,16 @@ def student_login():
 def student_dashboard():
     if 'student_id' not in session:
         return redirect(url_for("student_login"))
-    return render_template("student_dashboard.html", student_name=session['student_name'])
+    return render_template("student_dashboard.html", student_name=session['student_name'], student_class=session['student_class'])
 
 @app.route("/student/exam", methods=["GET", "POST"])
 def student_exam():
     if 'student_id' not in session:
         return redirect(url_for("student_login"))
     
-    questions = Question.query.all()
+    # Filter questions ONLY for student's class
+    student_class = session.get('student_class', 'Class 10')
+    questions = Question.query.filter_by(class_name=student_class).all()
     total_time_minutes = len(questions) if len(questions) > 0 else 1
     
     if request.method == "POST":
@@ -127,6 +142,7 @@ def student_exam():
         result = ExamResult(
             student_id=session['student_id'],
             student_name=session['student_name'],
+            class_name=student_class,
             score=score,
             total_questions=total
         )
@@ -134,7 +150,7 @@ def student_exam():
         db.session.commit()
         return redirect(url_for("student_result"))
         
-    return render_template("exam.html", questions=questions, student_name=session['student_name'], time_limit=total_time_minutes)
+    return render_template("exam.html", questions=questions, student_name=session['student_name'], student_class=student_class, time_limit=total_time_minutes)
 
 @app.route("/student/result")
 def student_result():
@@ -200,9 +216,27 @@ def add_question():
     if 'teacher_id' not in session:
         return redirect(url_for("teacher_login"))
     if request.method == "POST":
+        image_url = None
+        file = request.files.get('image_file')
+        
+        if file and file.filename != '':
+            try:
+                headers = {'Authorization': 'Client-ID c20b41c0e35fa1f'}
+                response = requests.post(
+                    'https://api.imgur.com/3/upload',
+                    headers=headers,
+                    files={'image': file.read()}
+                )
+                data = response.json()
+                if data.get('success'):
+                    image_url = data['data']['link']
+            except Exception:
+                pass
+
         new_q = Question(
+            class_name=request.form.get("class_name"), # Question Class
             question_text=request.form.get("question"),
-            image_url=request.form.get("image_url"),
+            image_url=image_url,
             option_a=request.form.get("option_a"),
             option_b=request.form.get("option_b"),
             option_c=request.form.get("option_c"),

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8"><title>Add & Manage Questions</title>
+    <meta charset="UTF-8">
+    <title>Add & Manage Questions</title>
     <style>
         body { font-family: sans-serif; max-width: 750px; margin: 30px auto; padding: 20px; background: #f9f9f9; }
         .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 25px; }
@@ -10,19 +11,34 @@
         .q-item { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #0284c7; display: flex; justify-content: space-between; align-items: center; }
         .del-btn { background: #dc3545; color: white; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 13px; }
         .q-img { max-width: 120px; max-height: 80px; border-radius: 5px; margin-top: 5px; }
+        .badge { background: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; }
     </style>
 </head>
 <body>
     <!-- Question Add Form -->
     <div class="card">
         <h2>➕ Add MCQ Question</h2>
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
+            <label><b>Target Class:</b></label>
+            <select name="class_name" required style="width: 100%; padding: 10px; margin: 10px 0;">
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+            </select>
+
             <textarea name="question" placeholder="প্রশ্ন লিখুন..." required></textarea>
-            <input type="url" name="image_url" placeholder="Image URL (ঐচ্ছিক - ছবি থাকলে লিংক দিন)">
+            
+            <!-- Gallery Image Input -->
+            <label style="display:block; margin-top: 10px; font-weight: bold;">ছবি সিলেক্ট করুন (গ্যালারি থেকে - ঐচ্ছিক):</label>
+            <input type="file" name="image_file" accept="image/*">
+
             <input type="text" name="option_a" placeholder="Option A" required>
             <input type="text" name="option_b" placeholder="Option B" required>
             <input type="text" name="option_c" placeholder="Option C" required>
             <input type="text" name="option_d" placeholder="Option D" required>
+            
             <p><b>Correct Option:</b></p>
             <select name="correct_option" required>
                 <option value="A">Option A</option>
@@ -40,6 +56,7 @@
         {% for q in questions %}
         <div class="q-item">
             <div>
+                <span class="badge">{{ q.class_name }}</span>
                 <strong>{{ loop.index }}. {{ q.question_text }}</strong><br>
                 {% if q.image_url %}
                     <img src="{{ q.image_url }}" class="q-img" alt="Question Image"><br>
@@ -49,7 +66,7 @@
             <a href="/teacher/delete_question/{{ q.id }}" class="del-btn" onclick="return confirm('আপনি কি নিশ্চিত এই প্রশ্নটি ডিলিট করতে চান?');">Delete</a>
         </div>
         {% else %}
-        <p>এখনো কোনো প্রশ্ন যোগ করা হয়নি।</p>
+        <p>এখনো কোনো প্রশ্ন যোগ করা হয়নি।</p>
         {% endfor %}
         <br><a href="/teacher/dashboard">← Back to Dashboard</a>
     </div>
